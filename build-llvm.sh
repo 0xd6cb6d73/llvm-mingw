@@ -17,7 +17,7 @@
 set -e
 
 : ${LLVM_REPOSITORY:=https://github.com/llvm/llvm-project.git}
-: ${LLVM_VERSION:=llvmorg-23.1.6}
+: ${LLVM_VERSION:=llvmorg-23.1.7}
 ASSERTS=OFF
 unset HOST
 BUILDDIR="build"
@@ -261,8 +261,9 @@ if [ -n "$HOST" ]; then
         CMAKEFLAGS="$CMAKEFLAGS -DLLDB_PYTHON_EXE_RELATIVE_PATH=bin/python3.exe"
         CMAKEFLAGS="$CMAKEFLAGS -DLLDB_PYTHON_EXT_SUFFIX=$EXT_SUFFIX"
 
-        CMAKEFLAGS="$CMAKEFLAGS -DPython3_INCLUDE_DIRS=$PYTHON_INCLUDE_DIR"
-        CMAKEFLAGS="$CMAKEFLAGS -DPython3_LIBRARIES=$PYTHON_LIB"
+        CMAKEFLAGS="$CMAKEFLAGS -DPython3_EXECUTABLE=$(command -v python3)"
+        CMAKEFLAGS="$CMAKEFLAGS -DPython3_INCLUDE_DIR=$PYTHON_INCLUDE_DIR"
+        CMAKEFLAGS="$CMAKEFLAGS -DPython3_LIBRARY=$PYTHON_LIB"
     fi
 elif [ -n "$WITH_CLANG" ]; then
     # Build using clang and lld (from $PATH), rather than the system default
@@ -301,7 +302,7 @@ fi
 
 if [ -n "$MACOS_REDIST" ]; then
     : ${MACOS_REDIST_ARCHS:=arm64 x86_64}
-    : ${MACOS_REDIST_VERSION:=10.12}
+    : ${MACOS_REDIST_VERSION:=10.13}
     ARCH_LIST=""
     NATIVE=
     for arch in $MACOS_REDIST_ARCHS; do

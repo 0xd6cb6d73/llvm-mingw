@@ -361,12 +361,7 @@ jobs:
           BUILD_DATE: ${{needs.prepare.outputs.BUILD_DATE}}
         run: |
           sudo apt-get update && sudo apt-get install libltdl-dev swig autoconf-archive
-          PGO_PARAM="--pgo"
-          if [ "${{matrix.arch}}" = "armv7" ] && [ "$LLVM_VERSION" != "" ]; then
-              # Skip PGO on 24.x on armv7 due to https://github.com/llvm/llvm-project/issues/241863
-              PGO_PARAM=""
-          fi
-          ./build-cross-tools.sh /opt/llvm-mingw $(pwd)/install/llvm-mingw ${{matrix.arch}} --with-python --with-busybox --thinlto $PGO_PARAM --full-llvm
+          ./build-cross-tools.sh /opt/llvm-mingw $(pwd)/install/llvm-mingw ${{matrix.arch}} --with-python --with-busybox --thinlto --pgo --full-llvm
           .github/workflows/store-version.sh install/llvm-mingw/versions.txt
           cd install
           NAME=llvm-mingw-$TAG-${{matrix.crt}}-${{matrix.arch}}
@@ -717,7 +712,7 @@ jobs:
           cd ffmpeg-build
           ../ffmpeg/configure --samples=../fate-samples --enable-gpl --disable-doc
           make -j$(nproc)
-          make fate-rsync || make fate-rsync
+          make fate-rsync
           make -j$(nproc) fate
 
   upload-nightly:
